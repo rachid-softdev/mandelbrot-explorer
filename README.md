@@ -12,9 +12,13 @@ A single-file web app to visualize the Mandelbrot sequence: z(n+1) = z(n)² + c.
 
 | Thème sombre (Français) | Thème clair (Anglais) |
 |-------------------------|-----------------------|
-| ![Dark mode FR](./screenshots/dark-fr.png) | ![Light mode EN](./screenshots/light-en.png) |
+| ![Dark mode FR](./screenshots/dark-fr.svg) | ![Light mode EN](./screenshots/light-en.svg) |
 
-> Les captures d'écran ci-dessus sont à ajouter dans le dossier `screenshots/`. Ouvrez `index.html` dans votre navigateur, puis prenez une capture dans chaque thème/langue.
+### Scénarios des captures
+
+**Thème sombre — Français** : L'utilisateur a choisi le thème sombre et la langue française. Le curseur de la partie réelle est réglé sur -0.59 et celui de la partie imaginaire sur -0.85. Après 7 itérations, le point z reste dans le disque de rayon 2 (|z|² = 1.4523), la suite est encore bornée. L'historique affiche les deux premières valeurs de z.
+
+**Thème clair — Anglais** : L'utilisateur a basculé en thème clair et en anglais. Même configuration de c (-0.59 - 0.85i) et 7 itérations. L'interface affiche "Complex number c", "Real part", "Imaginary part", "Next step", "Auto play", etc. Le plan complexe affiche la trajectoire, le cercle de rayon 2 et le point actuel.
 
 ---
 
@@ -55,24 +59,9 @@ mandelbrot-explorer/
 ├── index.html        # Application complète (HTML + CSS + JS, tout-en-un)
 ├── LICENSE           # Licence MIT
 ├── README.md         # Ce fichier
-└── screenshots/      # Captures d'écran à ajouter (dark-fr.png, light-en.png)
-```
-
----
-
-## Captures d'écran à ajouter
-
-Ajoutez ces deux images dans le dossier `screenshots/` :
-
-1. **`screenshots/dark-fr.png`** — application en thème sombre, langue française.
-2. **`screenshots/light-en.png`** — application en thème clair, langue anglaise.
-
-Exemple de nomenclature attendue :
-
-```
-screenshots/
-├── dark-fr.png
-└── light-en.png
+└── screenshots/      # Captures d'écran
+    ├── dark-fr.svg   # Thème sombre, français
+    └── light-en.svg  # Thème clair, anglais
 ```
 
 ---
