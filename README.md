@@ -12,24 +12,25 @@ A single-file web app to visualize the Mandelbrot sequence: z(n+1) = z(n)² + c.
 
 | Thème sombre (Français) | Thème clair (Anglais) |
 |-------------------------|-----------------------|
-| ![Dark mode FR](./screenshots/dark-fr.svg) | ![Light mode EN](./screenshots/light-en.svg) |
+| ![Dark mode FR](./screenshots/dark-fr.png) | ![Light mode EN](./screenshots/light-en.png) |
 
 ### Scénarios des captures
 
-**Thème sombre — Français** : L'utilisateur a choisi le thème sombre et la langue française. Le curseur de la partie réelle est réglé sur -0.59 et celui de la partie imaginaire sur -0.85. Après 7 itérations, le point z reste dans le disque de rayon 2 (|z|² = 1.4523), la suite est encore bornée. L'historique affiche les deux premières valeurs de z.
+**Thème sombre — Français** : L'utilisateur a choisi le thème sombre et la langue française. Le curseur de la partie réelle est réglé sur −0.59 et celui de la partie imaginaire sur −0.85, soit `c = −0.59 − 0.85i`. Après 4 itérations, le module dépasse 2 (`|z|² = 5.7248895`) : le point s'échappe et la suite diverge. Le panneau de calcul affiche la formule de récurrence, la valeur de `z`, le module au carré et la conclusion ; l'historique complet contient les 4 valeurs calculées et la barre d'état indique la position du curseur (`−0.6221 ; 0.8800`).
 
-**Thème clair — Anglais** : L'utilisateur a basculé en thème clair et en anglais. Même configuration de c (-0.59 - 0.85i) et 7 itérations. L'interface affiche "Complex number c", "Real part", "Imaginary part", "Next step", "Auto play", etc. Le plan complexe affiche la trajectoire, le cercle de rayon 2 et le point actuel.
+**Thème clair — Anglais** : L'utilisateur a basculé en thème clair et en anglais. Le nombre complexe est réglé sur `c = −0.25 + 0.85i`. Après 15 itérations, le point reste dans le disque de rayon 2 (`|z|² = 0.9996109`) : la suite est encore bornée. L'interface affiche « Complex number c », « Real part », « Imaginary part », « Next step », « Auto play », etc. Le plan complexe (zoom 1.00×) montre la trajectoire, le cercle de rayon 2 en pointillés et le point courant ; l'historique complet contient les 15 valeurs calculées et la barre d'état indique la position du curseur (`0.6221 ; −0.6000`).
 
 ---
 
 ## Fonctionnalités / Features
 
 - 🎨 **Thème clair / sombre** — basculez avec l'icône soleil/lune en haut de page. Mémorisé dans le navigateur.
-- 🌐 **Bilingue FR / EN** — sélecteur de langue avec drapeaux SVG (France 🇫🇷, États-Unis + Royaume-Uni 🇺🇸🇬🇧 collés). Toutes les interfaces sont traduites.
-- 📐 **Plan complexe interactif** — déplacez-vous (cliquer-glisser) et zoomez (molette ou pincer sur tactile).
+- 🌐 **Bilingue FR / EN** — sélecteur de langue avec drapeaux SVG (France 🇫🇷, États-Unis + Royaume-Uni 🇺🇸🇬🇧 collés). Toute l'interface est traduite.
+- 📐 **Plan complexe interactif** — déplacez-vous (cliquer-glisser), zoomez (molette, boutons + / −, pincer sur tactile) et cadrez la trajectoire ou revenez à la vue initiale.
 - 🎯 **Contrôles** — partie réelle / imaginaire de `c`, nombre maximal d'itérations, vitesse de lecture.
-- 🧮 **Calcul étape par étape** — suivez chaque itération de z, le module au carré et la conclusion (divergence ou borne).
-- 📜 **Historique** — liste complète des valeurs de z calculées.
+- 🧮 **Calcul étape par étape** — suivez chaque itération de z, la formule de récurrence, le module au carré et la conclusion (divergence ou borne).
+- 📜 **Historique complet** — liste de toutes les valeurs de z calculées.
+- 🧭 **Barre d'état** — position du curseur, centre de la vue, itération courante, zoom, avec astuces d'utilisation.
 - 📱 **Responsive** — s'adapte aux écrans de bureau et mobiles.
 
 ---
@@ -59,9 +60,9 @@ mandelbrot-explorer/
 ├── index.html        # Application complète (HTML + CSS + JS, tout-en-un)
 ├── LICENSE           # Licence MIT
 ├── README.md         # Ce fichier
-└── screenshots/      # Captures d'écran
-    ├── dark-fr.svg   # Thème sombre, français
-    └── light-en.svg  # Thème clair, anglais
+└── screenshots/      # Captures d'écran réelles
+    ├── dark-fr.png   # Thème sombre, français
+    └── light-en.png  # Thème clair, anglais
 ```
 
 ---

@@ -1,896 +1,2130 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b14">
 <title>Mandelbrot Explorer</title>
+<script>
+(function () {
+  try {
+    var th = localStorage.getItem("ml-theme");
+    var lg = localStorage.getItem("ml-lang");
+    document.documentElement.setAttribute("data-theme", th === "light" ? "light" : "dark");
+    document.documentElement.lang = lg === "en" ? "en" : "fr";
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+</script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #101827;
-  --surface: #19283c;
-  --panel: #202e43;
-  --panel-hover: #283a53;
-  --text: #eef4ff;
-  --text-muted: #bdcce0;
-  --accent: #65c8ff;
-  --accent-hover: #2997e8;
-  --btn: #176fbd;
-  --btn-hover: #2997e8;
-  --btn-secondary: #46566e;
-  --value: #65ffae;
-  --border: #46566e;
-  --canvas-bg: #ffffff;
-  --shadow: rgba(0,0,0,0.4);
+  color-scheme: dark;
+  --font: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  --bg: #070b14;
+  --bg-glow-1: rgba(99, 102, 241, .18);
+  --bg-glow-2: rgba(20, 184, 166, .13);
+  --header-bg: rgba(7, 11, 20, .74);
+  --card: rgba(15, 24, 43, .80);
+  --card-solid: #0f182b;
+  --field: rgba(6, 11, 22, .58);
+  --field-hover: rgba(20, 32, 56, .72);
+  --border: rgba(148, 178, 255, .14);
+  --border-strong: rgba(148, 178, 255, .28);
+  --text: #eaf1ff;
+  --muted: #8ea0bf;
+  --accent: #5eead4;
+  --accent-2: #818cf8;
+  --value: #5eead4;
+  --danger: #fb7185;
+  --warn: #fbbf24;
+  --track: rgba(148, 178, 255, .16);
+  --glass: rgba(9, 15, 29, .74);
+  --icon-bg: linear-gradient(135deg, rgba(45, 212, 191, .16), rgba(129, 140, 248, .16));
+  --btn-primary: linear-gradient(135deg, #0d9488, #4f46e5);
+  --btn-primary-hover: linear-gradient(135deg, #0f9f8f, #6366f1);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 40px -24px rgba(0, 0, 0, .8);
+  --shadow-pop: 0 12px 34px -16px rgba(0, 0, 0, .7);
+
+  --cv-bg: #071021;
+  --cv-bg-edge: #050a15;
+  --cv-grid: rgba(125, 165, 255, .075);
+  --cv-axis: rgba(160, 195, 255, .36);
+  --cv-label: rgba(165, 190, 230, .74);
+  --cv-circle: #fbbf24;
+  --cv-traj: #22d3ee;
+  --cv-traj-start: #818cf8;
+  --cv-traj-glow: rgba(34, 211, 238, .28);
+  --cv-point: #fb7185;
+  --cv-point-glow: rgba(251, 113, 133, .30);
+  --cv-origin: #34d399;
 }
 
 [data-theme="light"] {
-  --bg: #f5f7fa;
-  --surface: #e9edf2;
-  --panel: #ffffff;
-  --panel-hover: #f2f4f8;
-  --text: #1a1f2b;
-  --text-muted: #5b6b7d;
-  --accent: #176fbd;
-  --accent-hover: #0e5a9e;
-  --btn: #176fbd;
-  --btn-hover: #0e5a9e;
-  --btn-secondary: #8a97a8;
-  --value: #0e9a5c;
-  --border: #c9d2dd;
-  --canvas-bg: #ffffff;
-  --shadow: rgba(0,0,0,0.12);
+  color-scheme: light;
+  --bg: #f2f5fb;
+  --bg-glow-1: rgba(99, 102, 241, .12);
+  --bg-glow-2: rgba(13, 148, 136, .10);
+  --header-bg: rgba(246, 248, 252, .80);
+  --card: rgba(255, 255, 255, .87);
+  --card-solid: #ffffff;
+  --field: rgba(236, 241, 250, .78);
+  --field-hover: rgba(228, 235, 248, .92);
+  --border: rgba(23, 42, 84, .10);
+  --border-strong: rgba(23, 42, 84, .22);
+  --text: #0f1b33;
+  --muted: #5d6e8c;
+  --accent: #0d9488;
+  --accent-2: #4f46e5;
+  --value: #0d9488;
+  --danger: #e11d48;
+  --warn: #b45309;
+  --track: rgba(15, 27, 51, .12);
+  --glass: rgba(255, 255, 255, .84);
+  --icon-bg: linear-gradient(135deg, rgba(13, 148, 136, .12), rgba(79, 70, 229, .12));
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 18px 40px -28px rgba(30, 41, 90, .35);
+  --shadow-pop: 0 12px 34px -18px rgba(30, 41, 90, .38);
+
+  --cv-bg: #ffffff;
+  --cv-bg-edge: #edf2fb;
+  --cv-grid: rgba(30, 58, 138, .07);
+  --cv-axis: rgba(30, 58, 138, .36);
+  --cv-label: rgba(51, 65, 85, .78);
+  --cv-circle: #d97706;
+  --cv-traj: #0891b2;
+  --cv-traj-start: #4f46e5;
+  --cv-traj-glow: rgba(8, 145, 178, .22);
+  --cv-point: #e11d48;
+  --cv-point-glow: rgba(225, 29, 72, .22);
+  --cv-origin: #059669;
 }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 620px at 88% -12%, var(--bg-glow-1), transparent 62%),
+    radial-gradient(900px 560px at -8% 22%, var(--bg-glow-2), transparent 58%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--text);
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-  transition: background 0.3s, color 0.3s;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color .35s ease, color .35s ease;
 }
 
-header {
-  padding: 16px 24px;
-  text-align: center;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+h1, h2, p { margin: 0; }
+button, input, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+sub, sup { font-size: .72em; line-height: 0; }
+::selection { background: rgba(94, 234, 212, .3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ic {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Header ---------- */
+.topbar {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 50;
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--border);
 }
 
-header h1 { color: var(--accent); margin: 4px 0 2px 0; font-size: 24px; letter-spacing: 0.5px; }
-header p { color: var(--text-muted); font-size: 14px; }
-
-.theme-row {
+.topbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 13px 24px;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  margin-top: 10px;
 }
+
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.logo-shell {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #060b15;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 6px 20px -6px rgba(45, 212, 191, .5);
+}
+#logo { display: block; width: 100%; height: 100%; }
+
+.brand-text { min-width: 0; }
+.brand h1 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.grad-text {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand p {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+
+.lang-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.lang-opt:hover { color: var(--text); }
+.lang-opt.active {
+  background: var(--card-solid);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .22), inset 0 0 0 1px var(--border);
+}
+
+.flag {
+  display: inline-flex;
+  height: 15px;
+  border-radius: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+  line-height: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 5px rgba(0, 0, 0, .35);
+}
+.flag svg { display: block; height: 100%; width: 100%; }
+.flag-fr { width: 23px; }
+.flag-en { width: 38px; }
+[data-theme="light"] .flag { box-shadow: 0 0 0 1px rgba(15, 27, 51, .16), 0 2px 4px rgba(15, 27, 51, .16); }
 
 .icon-btn {
+  position: relative;
   width: 40px;
   height: 40px;
+  border-radius: 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
+  background: var(--field);
   color: var(--text);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s, border-color 0.2s, transform 0.1s;
+  overflow: hidden;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
 }
+.icon-btn:hover { background: var(--field-hover); border-color: var(--border-strong); color: var(--accent); }
+.icon-btn:active { transform: scale(.96); }
 
-.icon-btn:hover { background: var(--panel-hover); border-color: var(--accent); }
-.icon-btn:active { transform: scale(0.95); }
-.icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-.lang-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
-  color: var(--text);
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background 0.2s, border-color 0.2s;
+.theme-btn svg {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), opacity .3s ease;
 }
+.theme-btn .icon-sun { opacity: 1; transform: rotate(0) scale(1); }
+.theme-btn .icon-moon { opacity: 0; transform: rotate(-70deg) scale(.5); }
+[data-theme="dark"] .theme-btn .icon-sun { opacity: 1; transform: rotate(0) scale(1); }
+[data-theme="dark"] .theme-btn .icon-moon { opacity: 0; transform: rotate(-70deg) scale(.5); }
+[data-theme="light"] .theme-btn .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
+[data-theme="light"] .theme-btn .icon-sun { opacity: 0; transform: rotate(70deg) scale(.5); }
 
-.lang-btn:hover { background: var(--panel-hover); border-color: var(--accent); }
-.lang-btn .flag { width: 24px; height: 16px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.1); flex-shrink: 0; }
-.lang-btn .flag.us-uk { width: 48px; }
+/* ---------- Layout ---------- */
+main { max-width: 1440px; margin: 0 auto; padding: 22px 24px 10px; }
 
-main {
-  max-width: 1500px;
-  margin: 20px auto;
-  padding: 0 15px;
-}
-
-.panel {
-  background: var(--panel);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
-  border: 1px solid var(--border);
-  transition: background 0.3s, border-color 0.3s;
-}
-
-.panel h2 {
-  font-size: 18px;
-  margin-bottom: 14px;
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.panel h2::before { content: ""; width: 6px; height: 18px; background: var(--accent); border-radius: 2px; }
-
-.controls {
+.layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin-bottom: 10px;
+  grid-template-columns: 372px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
 }
 
-.controls > div { display: flex; flex-direction: column; gap: 6px; }
-.controls label { font-size: 14px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; font-weight: 500; }
-.controls b { color: var(--accent); font-size: 15px; }
+.sidebar { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.stage { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
-input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 18px;
+}
 
-button, select {
-  padding: 10px 14px;
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--btn);
-  color: white;
-  cursor: pointer;
-  font-size: 14px;
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: background-color .35s ease, border-color .35s ease;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.card-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--icon-bg);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+.card-icon .ic { width: 17px; height: 17px; }
+
+.card-title h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+
+/* ---------- Complex number c ---------- */
+.c-display {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.c-display::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  bottom: -80px;
+  width: 190px;
+  height: 190px;
+  background: radial-gradient(circle, rgba(94, 234, 212, .2), transparent 65%);
+  pointer-events: none;
+}
+.c-eq { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.c-value {
+  position: relative;
+  z-index: 1;
+  font-family: var(--mono);
+  font-size: clamp(19px, 2vw, 23px);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  color: var(--value);
+  overflow-wrap: anywhere;
+}
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field + .field { margin-top: 14px; }
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.field-head label, .field-label {
+  font-size: 12.5px;
   font-weight: 500;
-  margin: 3px 3px 3px 0;
-  transition: background 0.2s, border-color 0.2s;
+  color: var(--muted);
+}
+.field-val {
+  min-width: 58px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
 }
 
-button:hover { background: var(--btn-hover); border-color: var(--accent-hover); }
-button:active { transform: translateY(1px); }
+.note {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
 
-button.secondary {
-  background: var(--btn-secondary);
+/* Range sliders */
+input[type="range"] {
+  --p: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) var(--p), var(--track) var(--p), var(--track) 100%);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--card-solid);
+  border: 4px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .4), 0 0 0 5px rgba(94, 234, 212, .14);
+}
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.05); }
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+}
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--card-solid);
+  border: 4px solid var(--accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+}
+input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 999px; }
+
+/* ---------- Buttons ---------- */
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  font-size: 12.8px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .12s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease, opacity .2s ease;
+}
+.btn .ic { width: 16px; height: 16px; }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+
+.btn-primary {
+  background: var(--btn-primary);
   color: #fff;
+  box-shadow: 0 10px 22px -10px rgba(79, 70, 229, .65), inset 0 1px 0 rgba(255, 255, 255, .18);
 }
-button.secondary:hover { background: #6b7b8e; }
+.btn-primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+  box-shadow: 0 12px 26px -10px rgba(79, 70, 229, .75), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.btn-secondary { background: var(--field); border-color: var(--border); color: var(--text); }
+.btn-secondary:hover:not(:disabled) { background: var(--field-hover); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn-ghost:hover:not(:disabled) { background: var(--field); border-color: var(--border-strong); color: var(--text); }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.field-row .field { margin-top: 0; gap: 0; }
+.field-label { display: block; margin-bottom: 7px; }
+.field-row .field-label { margin-bottom: 6px; }
+
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid var(--muted);
+  border-bottom: 1.6px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 38px;
+  padding: 0 30px 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease;
+}
+select:hover { border-color: var(--border-strong); background: var(--field-hover); }
+select option { background: var(--card-solid); color: var(--text); }
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  font-size: 12.6px;
+  color: var(--text);
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--muted);
+}
+.status-bar[data-state="running"] .status-dot {
+  background: var(--accent);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.status-bar[data-state="paused"] .status-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, .14);
+}
+.status-bar[data-state="warn"] .status-dot { background: var(--warn); box-shadow: 0 0 0 4px rgba(251, 191, 36, .16); }
+.status-bar[data-state="warn"] .status-text { color: var(--warn); }
+.status-bar[data-state="danger"] .status-dot { background: var(--danger); box-shadow: 0 0 0 4px rgba(251, 113, 133, .16); }
+.status-bar[data-state="danger"] .status-text { color: var(--danger); }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(45, 212, 191, .22); }
+  50% { box-shadow: 0 0 0 6px rgba(45, 212, 191, .05); }
+}
+
+/* ---------- Complex plane ---------- */
+.plane-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tool-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.tool-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, transform .1s ease;
+}
+.tool-btn .ic { width: 16px; height: 16px; }
+.tool-btn:hover { background: var(--field-hover); color: var(--accent); }
+.tool-btn:active { transform: scale(.94); }
+
+.canvas-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--cv-bg);
+  box-shadow: var(--shadow-pop);
 }
 
 #canvas {
-  width: 100%;
-  height: 72vh;
-  min-height: 520px;
   display: block;
-  background: var(--canvas-bg);
-  border-radius: 10px;
-  cursor: crosshair;
+  width: 100%;
+  height: clamp(400px, 56vh, 630px);
   touch-action: none;
-  border: 1px solid var(--border);
-  box-shadow: 0 8px 24px var(--shadow);
-  transition: background 0.3s, border-color 0.3s;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
+#canvas.dragging { cursor: grabbing; }
 
-.toolbar {
+.legend {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
   align-items: center;
-  margin-bottom: 12px;
-}
-
-.value {
-  color: var(--value);
-  font-size: 20px;
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-small { color: var(--text-muted); font-size: 13px; line-height: 1.6; }
-
-#history {
-  max-height: 300px;
-  overflow: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  background: rgba(0,0,0,0.2);
-  border-radius: 8px;
-  padding: 10px;
+  gap: 5px 14px;
+  max-width: calc(100% - 28px);
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: var(--glass);
   border: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 11.5px;
+  color: var(--text);
+  pointer-events: none;
 }
-
-[data-theme="light"] #history { background: #eef2f6; }
-
-#history p {
-  border-bottom: 1px solid var(--border);
-  padding: 6px 4px;
-  margin: 0;
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 8px var(--dot);
+}
+.legend .dash {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed var(--dash);
+  opacity: .9;
 }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 14px;
 }
-
 .stat {
-  background: var(--surface);
-  padding: 14px;
-  border-radius: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--field);
   border: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--text-muted);
-  transition: background 0.3s, border-color 0.3s;
 }
-
+.stat-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .stat strong {
   display: block;
-  color: var(--accent);
-  margin-top: 6px;
-  font-size: 15px;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+#iteration { color: var(--accent); }
 
-.legend {
-  margin-top: 10px;
+.tips {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  font-size: 13px;
-  color: var(--text-muted);
+  gap: 6px 0;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tips span { display: inline-flex; align-items: center; white-space: nowrap; }
+.tips span + span::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 10px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: .55;
 }
 
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
+/* ---------- Math ---------- */
+.formula-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 15px 14px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(45, 212, 191, .10), rgba(129, 140, 248, .10));
+  border: 1px solid var(--border);
+}
+.formula-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.formula {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  color: var(--text);
+}
+.formula-c { color: var(--accent); }
 
-.tooltip { cursor: help; border-bottom: 1px dotted var(--text-muted); }
+.calc-box {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.calc-line {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.calc-line .calc-step { color: var(--muted); }
+.calc-line .calc-result { color: var(--accent); font-weight: 600; }
 
-@media (max-width: 700px) {
-  header { padding: 14px 16px; }
-  header h1 { font-size: 20px; }
-  .theme-row { gap: 10px; }
-  .panel { padding: 14px; margin-bottom: 12px; }
-  #canvas { min-height: 400px; }
-  .toolbar { gap: 6px; }
+.metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 11px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.metric-label { font-size: 12px; color: var(--muted); }
+.metric-value {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--value);
+}
+
+.conclusion {
+  margin-top: auto;
+  padding: 10px 12px 10px 14px;
+  border-radius: 8px;
+  border-left: 3px solid var(--accent);
+  background: var(--field);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.conclusion[data-state="warn"] { border-left-color: var(--warn); }
+.conclusion[data-state="danger"] { border-left-color: var(--danger); }
+
+/* ---------- History ---------- */
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 180px;
+  max-height: 326px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.history-list::-webkit-scrollbar { width: 8px; }
+.history-list::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background: var(--border-strong);
+  background-clip: padding-box;
+}
+.history-empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 30px 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--border);
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+.hist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--field);
+  border: 1px solid transparent;
+  font-family: var(--mono);
+  font-size: 12px;
+  animation: rowIn .22s ease;
+}
+.hist-row:first-child { border-color: var(--border-strong); }
+.hist-tag { flex-shrink: 0; font-weight: 600; color: var(--accent); }
+.hist-val {
+  color: var(--text);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes rowIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 24px 28px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 820px) {
+  .lower-grid { grid-template-columns: 1fr; }
+  .history-list { max-height: 280px; }
+}
+
+@media (max-width: 720px) {
+  .topbar { position: static; }
+  .topbar-inner { flex-wrap: wrap; gap: 12px; padding: 12px 16px; }
+  .top-actions { width: 100%; justify-content: space-between; }
+  .brand p { display: none; }
+  .brand h1 { font-size: 18px; }
+  .logo-shell { width: 40px; height: 40px; border-radius: 12px; }
+  .sidebar { grid-template-columns: 1fr; }
+  main { padding: 16px 16px 8px; }
+  .card { padding: 16px; border-radius: 16px; }
+  #canvas { height: clamp(340px, 52vh, 440px); }
+  .legend { left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 7px 10px; gap: 4px 10px; font-size: 11px; }
+  .footer { padding: 10px 16px 24px; }
+}
+
+@media (max-width: 380px) {
+  .actions-grid { grid-template-columns: 1fr; }
+  .field-row { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
 }
 </style>
 </head>
 <body>
 
-<header>
-<h1 data-i18n="title">Mandelbrot Explorer</h1>
-<p data-i18n="subtitle">Exploration interactive des nombres complexes</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="logo-shell" aria-hidden="true"><canvas id="logo" width="88" height="88"></canvas></span>
+      <div class="brand-text">
+        <h1>Mandelbrot <span class="grad-text">Explorer</span></h1>
+        <p data-i18n="subtitle">Exploration interactive des nombres complexes</p>
+      </div>
+    </div>
 
-<div class="theme-row">
-  <button class="icon-btn" id="themeToggle" aria-label="Thème" title="Basculer clair/sombre" data-i18n-title="theme.toggle">
-    <svg id="themeIcon" viewBox="0 0 24 24">
-      <path d="M12 3a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1zM20 13a1 1 0 0 1-1 1h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1zM4 13a1 1 0 0 1 1 1H6a1 1 0 0 1 0-2H5a1 1 0 0 1-1 1zM18 17a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1zM6 17a1 1 0 0 1 1 1h2a1 1 0 0 1 0-2H7a1 1 0 0 1-1 1zM20.71 7.71a1 1 0 0 1 0 1.41l-2 2a1 1 0 0 1-1.41 0l2-2a1 1 0 0 1 1.41 0zM3.41 16.59a1 1 0 0 1 0-1.41l2-2a1 1 0 0 1 1.41 0l2 2a1 1 0 0 1 0 1.41l-2 2a1 1 0 0 1-1.41 0zM13 3.34V2a1 1 0 0 1 2 0v1.34a1 1 0 0 1-2 0zM13 20.66V22a1 1 0 0 1-2 0v-1.34a1 1 0 0 1 2 0zM7.71 3.29a1 1 0 0 1 1.41 0l2 2a1 1 0 0 1 0 1.41l-2 2a1 1 0 0 1-1.41 0l2-2a1 1 0 0 1 0-1.41zM16.59 20.59a1 1 0 0 1 1.41 0l2-2a1 1 0 0 1 0-1.41l-2-2a1 1 0 0 1-1.41 0l-2 2a1 1 0 0 1 0 1.41zM21.97 12c0-5.52-4.48-10-10-10S2 6.48 2 12s4.48 10 10 10 10-4.48 10-10"/>
-    </svg>
-  </button>
+    <div class="top-actions">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Choisir la langue" data-i18n-aria="lang.group">
+        <button type="button" class="lang-opt" data-lang="fr" title="Français" data-i18n-title="lang.fr" aria-pressed="false">
+          <span class="flag flag-fr" aria-hidden="true">
+            <svg viewBox="0 0 24 16" preserveAspectRatio="none">
+              <rect width="8" height="16" fill="#002654"/>
+              <rect x="8" width="8" height="16" fill="#ffffff"/>
+              <rect x="16" width="8" height="16" fill="#ed2939"/>
+            </svg>
+          </span>
+          <span>FR</span>
+        </button>
+        <button type="button" class="lang-opt" data-lang="en" title="English" data-i18n-title="lang.en" aria-pressed="false">
+          <span class="flag flag-en" aria-hidden="true">
+            <svg viewBox="0 0 40 16" preserveAspectRatio="none">
+              <rect x="0" y="0" width="20" height="16" fill="#ffffff"/>
+              <rect x="0" y="0" width="20" height="2.29" fill="#b22234"/>
+              <rect x="0" y="4.57" width="20" height="2.29" fill="#b22234"/>
+              <rect x="0" y="9.14" width="20" height="2.29" fill="#b22234"/>
+              <rect x="0" y="13.71" width="20" height="2.29" fill="#b22234"/>
+              <rect x="0" y="0" width="8.6" height="8.8" fill="#3c3b6e"/>
+              <g fill="#ffffff">
+                <circle cx="1.7" cy="1.6" r="0.42"/><circle cx="4.3" cy="1.6" r="0.42"/><circle cx="6.9" cy="1.6" r="0.42"/>
+                <circle cx="3" cy="3.2" r="0.42"/><circle cx="5.6" cy="3.2" r="0.42"/>
+                <circle cx="1.7" cy="4.8" r="0.42"/><circle cx="4.3" cy="4.8" r="0.42"/><circle cx="6.9" cy="4.8" r="0.42"/>
+                <circle cx="3" cy="6.4" r="0.42"/><circle cx="5.6" cy="6.4" r="0.42"/>
+                <circle cx="1.7" cy="7.8" r="0.42"/><circle cx="4.3" cy="7.8" r="0.42"/><circle cx="6.9" cy="7.8" r="0.42"/>
+              </g>
+              <rect x="20" y="0" width="20" height="16" fill="#012169"/>
+              <path d="M20 0L40 16M40 0L20 16" stroke="#ffffff" stroke-width="3.2" fill="none"/>
+              <path d="M20 0L40 16M40 0L20 16" stroke="#c8102e" stroke-width="1.2" fill="none"/>
+              <path d="M30 0V16M20 8H40" stroke="#ffffff" stroke-width="4.6" fill="none"/>
+              <path d="M30 0V16M20 8H40" stroke="#c8102e" stroke-width="2.4" fill="none"/>
+            </svg>
+          </span>
+          <span>EN</span>
+        </button>
+      </div>
 
-  <button class="lang-btn" id="langToggle" aria-label="Langue" title="Changer de langue" data-i18n-title="lang.toggle">
-    <span class="flag fr" id="flagIcon"></span>
-    <span data-i18n="lang.french">Français</span>
-    <svg viewBox="0 0 10 6" style="width:10px;height:6px;margin-left:6px"><path d="M1 1l4 3 4-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-  </button>
-</div>
+      <button type="button" class="icon-btn theme-btn" id="themeToggle" aria-label="Basculer entre le thème clair et sombre" data-i18n-aria="theme.toggle" title="Passer au thème clair" data-i18n-title="theme.toLight">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <line x1="12" y1="2.5" x2="12" y2="5"/>
+          <line x1="12" y1="19" x2="12" y2="21.5"/>
+          <line x1="2.5" y1="12" x2="5" y2="12"/>
+          <line x1="19" y1="12" x2="21.5" y2="12"/>
+          <line x1="5.3" y1="5.3" x2="7" y2="7"/>
+          <line x1="17" y1="17" x2="18.7" y2="18.7"/>
+          <line x1="18.7" y1="5.3" x2="17" y2="7"/>
+          <line x1="7" y1="17" x2="5.3" y2="18.7"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 13.2A8.6 8.6 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 </header>
 
 <main>
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg class="ic" viewBox="0 0 24 24">
+                <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2"/>
+                <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/>
+                <line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2.2"/>
+              </svg>
+            </span>
+            <h2 data-i18n="c.title">Nombre complexe c</h2>
+          </div>
+        </div>
 
-<div class="panel">
-<h2 data-i18n="panel1.title">1. Nombre complexe c</h2>
+        <div class="c-display">
+          <span class="c-eq">c =</span>
+          <span class="c-value" id="cvalue">−0.59 − 0.85i</span>
+        </div>
 
-<div class="controls">
-  <div>
-    <label><span data-i18n="panel1.real">Partie r&eacute;elle</span> : <b id="vr">-0.59</b></label>
-    <input id="cr" type="range" min="-2" max="2" step="0.01" value="-0.59">
+        <div class="field">
+          <div class="field-head">
+            <label for="cr" data-i18n="c.real">Partie réelle</label>
+            <output class="field-val" id="vr">−0.59</output>
+          </div>
+          <input id="cr" type="range" min="-2" max="2" step="0.01" value="-0.59">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="ci" data-i18n="c.imag">Partie imaginaire</label>
+            <output class="field-val" id="vi">−0.85</output>
+          </div>
+          <input id="ci" type="range" min="-2" max="2" step="0.01" value="-0.85">
+        </div>
+
+        <p class="note" data-i18n="c.note">Modifier c réinitialise automatiquement la trajectoire.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg class="ic" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M10 8.5l5.5 3.5L10 15.5z" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <h2 data-i18n="play.title">Commandes de calcul</h2>
+          </div>
+        </div>
+
+        <div class="actions-grid">
+          <button type="button" class="btn btn-secondary" id="stepBtn">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 5l10 7-10 7z" fill="currentColor" stroke="none"/>
+              <line x1="18.5" y1="5" x2="18.5" y2="19"/>
+            </svg>
+            <span data-i18n="btn.step">Étape suivante</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="playBtn">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>
+            </svg>
+            <span data-i18n="btn.play">Lecture auto</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="pauseBtn" disabled>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="9" y1="5" x2="9" y2="19" stroke-width="2.4"/>
+              <line x1="15" y1="5" x2="15" y2="19" stroke-width="2.4"/>
+            </svg>
+            <span data-i18n="btn.pause">Pause</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="resetBtn">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span data-i18n="btn.reset">Réinitialiser z</span>
+          </button>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="maxIter" class="field-label" data-i18n="label.maxIter">Itérations max</label>
+            <div class="select-wrap">
+              <select id="maxIter">
+                <option value="50">50</option>
+                <option value="100" selected>100</option>
+                <option value="200">200</option>
+                <option value="500">500</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="speed" class="field-label" data-i18n="label.speed">Vitesse</label>
+            <div class="select-wrap">
+              <select id="speed">
+                <option value="1000" data-i18n="opt.slow">Lente</option>
+                <option value="500" selected data-i18n="opt.normal">Normale</option>
+                <option value="150" data-i18n="opt.fast">Rapide</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-bar" id="statusBar" data-state="idle" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="status">Prêt</span>
+        </div>
+      </section>
+    </aside>
+
+    <div class="stage">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg class="ic" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="8"/>
+                <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+                <line x1="2.5" y1="12" x2="21.5" y2="12"/>
+                <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <h2 data-i18n="plane.title">Plan complexe</h2>
+          </div>
+
+          <div class="plane-tools">
+            <span class="pill" id="zoomLabel">Zoom 1.00×</span>
+            <div class="tool-group">
+              <button type="button" class="tool-btn" id="zoomInBtn" title="Zoomer" data-i18n-title="btn.zoomIn" aria-label="Zoomer" data-i18n-aria="btn.zoomIn">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </button>
+              <button type="button" class="tool-btn" id="zoomOutBtn" title="Dézoomer" data-i18n-title="btn.zoomOut" aria-label="Dézoomer" data-i18n-aria="btn.zoomOut">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </button>
+              <button type="button" class="tool-btn" id="homeBtn" title="Vue initiale" data-i18n-title="btn.home" aria-label="Vue initiale" data-i18n-aria="btn.home">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 11l9-7.5L21 11"/>
+                  <path d="M5.5 9.5V20h13V9.5"/>
+                  <path d="M10 20v-5h4v5"/>
+                </svg>
+              </button>
+              <button type="button" class="tool-btn" id="fitBtn" title="Cadrer la trajectoire" data-i18n-title="btn.fit" aria-label="Cadrer la trajectoire" data-i18n-aria="btn.fit">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+                  <path d="M16 3h3a2 2 0 0 1 2 2v3"/>
+                  <path d="M8 21H5a2 2 0 0 1-2-2v-3"/>
+                  <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+                  <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="canvas" role="img" aria-label="Plan complexe interactif. Utilisez la molette pour zoomer et le glisser pour déplacer le plan." data-i18n-aria="canvas.aria"></canvas>
+          <div class="legend">
+            <span><i class="dot" style="--dot: var(--cv-point)"></i><span data-i18n="legend.z">Point actuel z</span></span>
+            <span><i class="dot" style="--dot: var(--cv-traj)"></i><span data-i18n="legend.traj">Trajectoire</span></span>
+            <span><i class="dash" style="--dash: var(--cv-circle)"></i><span data-i18n="legend.circle">Cercle |z| = 2</span></span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label" data-i18n="stat.cursor">Position du curseur</span>
+            <strong id="mousePos">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label" data-i18n="stat.center">Centre de la vue</span>
+            <strong id="viewCenter">—</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label" data-i18n="stat.iter">Itération</span>
+            <strong id="iteration">0</strong>
+          </div>
+        </div>
+
+        <div class="tips">
+          <span data-i18n="tip.wheel">Molette : zoomer / dézoomer</span>
+          <span data-i18n="tip.drag">Glisser : déplacer le plan</span>
+          <span data-i18n="tip.touch">Tactile : pincer pour zoomer</span>
+        </div>
+      </section>
+    </div>
   </div>
-  <div>
-    <label><span data-i18n="panel1.imag">Partie imaginaire</span> : <b id="vi">-0.85</b></label>
-    <input id="ci" type="range" min="-2" max="2" step="0.01" value="-0.85">
+
+  <div class="lower-grid">
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="card-icon" aria-hidden="true">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M18 5H6l6 7-6 7h12"/></svg>
+          </span>
+          <h2 data-i18n="math.title">Calcul mathématique</h2>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <span class="formula-label" data-i18n="math.formulaLabel">Formule de récurrence</span>
+        <div class="formula">z<sub>n+1</sub> = z<sub>n</sub><sup>2</sup> + <span class="formula-c">c</span></div>
+      </div>
+
+      <div class="calc-box">
+        <div class="calc-line" id="calculation">z<sub>0</sub> = 0 + 0i</div>
+      </div>
+
+      <div class="metric">
+        <span class="metric-label" data-i18n="math.module">Module au carré</span>
+        <span class="metric-value" id="module">|z|² = 0</span>
+      </div>
+
+      <p class="conclusion" id="conclusion" data-state="ok">Le calcul peut commencer.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="card-icon" aria-hidden="true">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+          </span>
+          <h2 data-i18n="history.title">Historique complet</h2>
+        </div>
+        <span class="count-badge" id="histCount">0</span>
+      </div>
+
+      <div class="history-list" id="history" aria-live="polite">
+        <p class="history-empty">Aucune itération pour l'instant.</p>
+      </div>
+    </section>
   </div>
-</div>
-
-<p class="value" id="cvalue"></p>
-<small data-i18n="panel1.note">Modifier c r&eacute;initialise automatiquement la trajectoire.</small>
-</div>
-
-<div class="panel">
-<h2 data-i18n="panel2.title">2. Grand plan complexe</h2>
-
-<div class="toolbar">
-  <button onclick="zoomAtCenter(1.5)" data-i18n="btn.zoomIn">Zoom +</button>
-  <button onclick="zoomAtCenter(1/1.5)" data-i18n="btn.zoomOut">Zoom −</button>
-  <button class="secondary" onclick="homeView()" data-i18n="btn.home">Vue initiale</button>
-  <button class="secondary" onclick="fitTrajectory()" data-i18n="btn.fit">Cadrer trajectoire</button>
-  <span id="zoomLabel">Zoom : 1x</span>
-</div>
-
-<canvas id="canvas"></canvas>
-
-<p>
-<span style="color:#e53935" aria-hidden="true">●</span> <span data-i18n="legend.z">Point actuel z</span>
-&nbsp;&nbsp;
-<span style="color:#1676cf" aria-hidden="true">●</span> <span data-i18n="legend.traj">Trajectoire</span>
-&nbsp;&nbsp;
-<span style="color:#e49b20" aria-hidden="true">- -</span> <span data-i18n="legend.circle">Cercle de rayon 2</span>
-</p>
-
-<div class="stats">
-  <div class="stat">
-    <span data-i18n="stat.cursor">Position du curseur</span>
-    <strong id="mousePos">—</strong>
-  </div>
-  <div class="stat">
-    <span data-i18n="stat.center">Centre de la vue</span>
-    <strong id="viewCenter">—</strong>
-  </div>
-  <div class="stat">
-    <span data-i18n="stat.iter">It&eacute;ration</span>
-    <strong id="iteration">0</strong>
-  </div>
-</div>
-
-<small>
-<span data-i18n="tip.wheel">Molette : zoomer/d&eacute;zoomer.</span><br>
-<span data-i18n="tip.drag">Cliquer-glisser : d&eacute;placer le plan.</span><br>
-<span data-i18n="tip.touch">Sur &eacute;cran tactile : pincer pour zoomer et glisser pour d&eacute;placer.</span>
-</small>
-</div>
-
-<div class="panel">
-<h2 data-i18n="panel3.title">3. Commandes de calcul</h2>
-
-<div class="toolbar">
-  <button onclick="step()" data-i18n="btn.step">\u00c9tape suivante ▶</button>
-  <button onclick="start()" data-i18n="btn.play">Lecture automatique</button>
-  <button class="secondary" onclick="stop()" data-i18n="btn.pause">Pause</button>
-  <button class="secondary" onclick="reset()" data-i18n="btn.reset">R&eacute;initialiser z</button>
-</div>
-
-<div class="controls">
-  <div>
-    <label data-i18n="label.maxIter">Nombre maximal d'it&eacute;rations</label>
-    <select id="maxIter">
-      <option value="50">50</option>
-      <option value="100" selected>100</option>
-      <option value="200">200</option>
-      <option value="500">500</option>
-    </select>
-  </div>
-  <div>
-    <label data-i18n="label.speed">Vitesse automatique</label>
-    <select id="speed">
-      <option value="1000" data-i18n="opt.slow">Lente</option>
-      <option value="500" selected data-i18n="opt.normal">Normale</option>
-      <option value="150" data-i18n="opt.fast">Rapide</option>
-    </select>
-  </div>
-</div>
-
-<p class="value" id="status">Pr&ecirc;t</p>
-</div>
-
-<div class="panel">
-<h2 data-i18n="panel4.title">4. Calcul math&eacute;matique</h2>
-
-<p data-i18n="math.formula">Formule :</p>
-<div class="value" data-i18n="math.eq">z(n+1) = z(n)² + c</div>
-
-<p id="calculation">z₀ = 0 + 0i</p>
-
-<p data-i18n="math.mod">Module au carr&eacute; :</p>
-<div class="value" id="module">0</div>
-
-<p id="conclusion">Pr&ecirc;t &agrave; calculer.</p>
-</div>
-
-<div class="panel">
-<h2 data-i18n="panel5.title">5. Historique complet</h2>
-<div id="history"></div>
-</div>
-
 </main>
+
+<footer class="footer">
+  <span data-i18n="footer.note">Application monopage — HTML, CSS et JavaScript, zéro dépendance.</span>
+</footer>
 
 <script>
 const TR = {
   fr: {
     title: "Mandelbrot Explorer",
     subtitle: "Exploration interactive des nombres complexes",
-    "theme.toggle": "Basculer clair/sombre",
-    "lang.toggle": "Changer de langue",
-    "lang.french": "Français",
-    "lang.english": "Anglais",
-    "panel1.title": "1. Nombre complexe c",
-    "panel1.real": "Partie réelle",
-    "panel1.imag": "Partie imaginaire",
-    "panel1.note": "Modifier c réinitialise automatiquement la trajectoire.",
-    "panel2.title": "2. Grand plan complexe",
-    "panel3.title": "3. Commandes de calcul",
-    "panel4.title": "4. Calcul mathématique",
-    "panel5.title": "5. Historique complet",
-    "btn.zoomIn": "Zoom +",
-    "btn.zoomOut": "Zoom −",
-    "btn.home": "Vue initiale",
-    "btn.fit": "Cadrer trajectoire",
-    "btn.step": "Étape suivante ▶",
-    "btn.play": "Lecture automatique",
+    "theme.toggle": "Basculer entre le thème clair et sombre",
+    "theme.toLight": "Passer au thème clair",
+    "theme.toDark": "Passer au thème sombre",
+    "lang.group": "Choisir la langue",
+    "lang.fr": "Français",
+    "lang.en": "English",
+    "c.title": "Nombre complexe c",
+    "c.real": "Partie réelle",
+    "c.imag": "Partie imaginaire",
+    "c.note": "Modifier c réinitialise automatiquement la trajectoire.",
+    "play.title": "Commandes de calcul",
+    "btn.step": "Étape suivante",
+    "btn.play": "Lecture auto",
     "btn.pause": "Pause",
     "btn.reset": "Réinitialiser z",
-    "label.maxIter": "Nombre maximal d'itérations",
-    "label.speed": "Vitesse automatique",
+    "label.maxIter": "Itérations max",
+    "label.speed": "Vitesse",
     "opt.slow": "Lente",
     "opt.normal": "Normale",
     "opt.fast": "Rapide",
+    "status.ready": "Prêt",
+    "status.escape": "Le point s'échappe !",
+    "status.limit": "Limite d'itérations atteinte",
+    "status.iter": "Itération {n} — le point reste dans le disque de rayon 2.",
+    "plane.title": "Plan complexe",
+    "plane.zoom": "Zoom {z}×",
+    "canvas.aria": "Plan complexe interactif. Utilisez la molette pour zoomer et le glisser pour déplacer le plan.",
+    "btn.zoomIn": "Zoomer",
+    "btn.zoomOut": "Dézoomer",
+    "btn.home": "Vue initiale",
+    "btn.fit": "Cadrer la trajectoire",
     "legend.z": "Point actuel z",
     "legend.traj": "Trajectoire",
-    "legend.circle": "Cercle de rayon 2",
+    "legend.circle": "Cercle |z| = 2",
     "stat.cursor": "Position du curseur",
     "stat.center": "Centre de la vue",
     "stat.iter": "Itération",
-    "tip.wheel": "Molette : zoomer/dézoomer.",
-    "tip.drag": "Cliquer-glisser : déplacer le plan.",
-    "tip.touch": "Sur écran tactile : pincer pour zoomer et glisser pour déplacer.",
-    "math.formula": "Formule :",
-    "math.eq": "z(n+1) = z(n)² + c",
-    "math.mod": "Module au carré :",
-    "status.ready": "Prêt",
-    "status.escape": "Le point s'échappe !",
-    "status.limit": "Limite atteinte",
-    "status.iter": "Itération {n} : le point reste dans le disque de rayon 2.",
-    "concl.diverge": "Le module dépasse 2 : la suite diverge.",
-    "concl.bounded": "Aucune divergence détectée dans le nombre d'itérations choisi.",
+    "tip.wheel": "Molette : zoomer / dézoomer",
+    "tip.drag": "Glisser : déplacer le plan",
+    "tip.touch": "Tactile : pincer pour zoomer",
+    "math.title": "Calcul mathématique",
+    "math.formulaLabel": "Formule de récurrence",
+    "math.module": "Module au carré",
     "concl.ready": "Le calcul peut commencer.",
-    "concl.boundedStep": "La suite est encore bornée à cette étape."
+    "concl.boundedStep": "La suite est encore bornée à cette étape.",
+    "concl.bounded": "Aucune divergence détectée dans le nombre d'itérations choisi.",
+    "concl.diverge": "Le module dépasse 2 : la suite diverge.",
+    "history.title": "Historique complet",
+    "history.empty": "Aucune itération pour l'instant.",
+    "footer.note": "Application monopage — HTML, CSS et JavaScript, zéro dépendance."
   },
   en: {
     title: "Mandelbrot Explorer",
     subtitle: "Interactive exploration of complex numbers",
-    "theme.toggle": "Switch light/dark",
-    "lang.toggle": "Change language",
-    "lang.french": "Français",
-    "lang.english": "English",
-    "panel1.title": "1. Complex number c",
-    "panel1.real": "Real part",
-    "panel1.imag": "Imaginary part",
-    "panel1.note": "Changing c automatically resets the trajectory.",
-    "panel2.title": "2. Complex plane",
-    "panel3.title": "3. Calculation controls",
-    "panel4.title": "4. Mathematical calculation",
-    "panel5.title": "5. Full history",
-    "btn.zoomIn": "Zoom +",
-    "btn.zoomOut": "Zoom −",
-    "btn.home": "Home view",
-    "btn.fit": "Fit trajectory",
-    "btn.step": "Next step ▶",
+    "theme.toggle": "Toggle light and dark theme",
+    "theme.toLight": "Switch to light theme",
+    "theme.toDark": "Switch to dark theme",
+    "lang.group": "Choose language",
+    "lang.fr": "Français",
+    "lang.en": "English",
+    "c.title": "Complex number c",
+    "c.real": "Real part",
+    "c.imag": "Imaginary part",
+    "c.note": "Changing c automatically resets the trajectory.",
+    "play.title": "Calculation controls",
+    "btn.step": "Next step",
     "btn.play": "Auto play",
     "btn.pause": "Pause",
     "btn.reset": "Reset z",
     "label.maxIter": "Max iterations",
-    "label.speed": "Auto speed",
+    "label.speed": "Speed",
     "opt.slow": "Slow",
     "opt.normal": "Normal",
     "opt.fast": "Fast",
+    "status.ready": "Ready",
+    "status.escape": "The point is escaping!",
+    "status.limit": "Iteration limit reached",
+    "status.iter": "Iteration {n} — the point stays within the radius-2 disk.",
+    "plane.title": "Complex plane",
+    "plane.zoom": "Zoom {z}×",
+    "canvas.aria": "Interactive complex plane. Use the mouse wheel to zoom and drag to pan.",
+    "btn.zoomIn": "Zoom in",
+    "btn.zoomOut": "Zoom out",
+    "btn.home": "Home view",
+    "btn.fit": "Fit trajectory",
     "legend.z": "Current point z",
     "legend.traj": "Trajectory",
-    "legend.circle": "Radius 2 circle",
+    "legend.circle": "Circle |z| = 2",
     "stat.cursor": "Cursor position",
     "stat.center": "View center",
     "stat.iter": "Iteration",
-    "tip.wheel": "Wheel: zoom in/out.",
-    "tip.drag": "Click-drag: pan the plane.",
-    "tip.touch": "On touchscreen: pinch to zoom, drag to pan.",
-    "math.formula": "Formula:",
-    "math.eq": "z(n+1) = z(n)² + c",
-    "math.mod": "Squared modulus:",
-    "status.ready": "Ready",
-    "status.escape": "The point is escaping!",
-    "status.limit": "Limit reached",
-    "status.iter": "Iteration {n}: point stays within radius 2 disk.",
-    "concl.diverge": "The modulus exceeds 2: the sequence diverges.",
-    "concl.bounded": "No divergence detected within the chosen iteration count.",
+    "tip.wheel": "Wheel: zoom in / out",
+    "tip.drag": "Drag: pan the plane",
+    "tip.touch": "Touch: pinch to zoom",
+    "math.title": "Mathematical calculation",
+    "math.formulaLabel": "Recurrence formula",
+    "math.module": "Squared modulus",
     "concl.ready": "Calculation can begin.",
-    "concl.boundedStep": "The sequence is still bounded at this step."
+    "concl.boundedStep": "The sequence is still bounded at this step.",
+    "concl.bounded": "No divergence detected within the chosen iteration count.",
+    "concl.diverge": "The modulus exceeds 2: the sequence diverges.",
+    "history.title": "Full history",
+    "history.empty": "No iteration yet.",
+    "footer.note": "Single-page app — HTML, CSS and JavaScript, zero dependency."
   }
 };
 
-let lang = localStorage.getItem("ml-lang") || "fr";
-let theme = localStorage.getItem("ml-theme") || "dark";
+const $ = (id) => document.getElementById(id);
+const MINUS = "\u2212";
 
-function applyTheme() {
-  document.documentElement.setAttribute("data-theme", theme);
-  const icon = document.getElementById("themeIcon");
-  icon.innerHTML = theme === "dark"
-    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-    : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 0 1-9-9z"/>';
-  localStorage.setItem("ml-theme", theme);
-}
+let lang = "fr";
+let theme = "dark";
+try {
+  const savedLang = localStorage.getItem("ml-lang");
+  const savedTheme = localStorage.getItem("ml-theme");
+  if (savedLang === "fr" || savedLang === "en") lang = savedLang;
+  if (savedTheme === "dark" || savedTheme === "light") theme = savedTheme;
+} catch (e) {}
 
-function applyLang() {
-  document.documentElement.lang = lang;
-  localStorage.setItem("ml-lang", lang);
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+const crInput = $("cr");
+const ciInput = $("ci");
+const maxIterSelect = $("maxIter");
+const speedSelect = $("speed");
+const historyEl = $("history");
 
-  const flag = document.getElementById("flagIcon");
-  const label = document.querySelector("#langToggle span[data-i18n='lang.french'], #langToggle span[data-i18n='lang.english']");
-  if (lang === "fr") {
-    flag.className = "flag fr";
-    flag.innerHTML = '<svg viewBox="0 0 24 16"><rect width="8" height="16" fill="#001489"/><rect x="8" width="8" height="16" fill="#ffffff"/><rect x="16" width="8" height="16" fill="#ce1126"/></svg>';
-    label.textContent = TR[lang]["lang.french"];
-    label.setAttribute("data-i18n", "lang.french");
-  } else {
-    flag.className = "flag us-uk";
-    flag.innerHTML = `
-<svg viewBox="0 0 24 16" style="display:inline-block;width:24px;height:16px;margin-right:-2px">
-  <rect width="12" height="16" fill="#ffffff"/>
-  <rect width="12" height="16" fill="#b22234" opacity="0"/>
-  <rect width="12" height="4" y="6" fill="#b22234"/>
-  <rect width="4" height="16" x="8" fill="#b22234"/>
-  <rect x="5" width="2" height="16" y="0" fill="#ffffff"/>
-  <rect y="5" height="2" width="16" x="4" fill="#ffffff"/>
-  <rect width="12" height="16" fill="#3c3b6e" opacity="0"/>
-  <rect width="12" height="2" y="7" fill="#3c3b6e"/>
-  <rect width="2" height="16" x="9" fill="#3c3b6e"/>
-  <rect x="5.5" width="1" height="16" y="0" fill="#ffffff"/>
-  <rect y="5.5" height="1" width="16" x="4.5" fill="#ffffff"/>
-</svg>
-<svg viewBox="0 0 12 16" style="display:inline-block;width:12px;height:16px">
-  <rect width="12" height="16" fill="#ffffff"/>
-  <rect width="4" height="16" x="4" fill="#3c3b6e"/>
-  <rect width="12" height="4" y="6" fill="#b22234"/>
-  <rect width="12" height="2" y="7" fill="#ffffff"/>
-  <rect width="4" height="2" y="7" x="4" fill="#b22234"/>
-  <polygon points="6,0 10,0 8,4 12,4 8,8 12,8 6,12 2,12 4,8 0,8 4,4 0,4 2,0" fill="#b22234"/>
-  <polygon points="6,0 10,0 8,4 12,4 8,8 12,8 6,12 2,12 4,8 0,8 4,4 0,4 2,0" fill="#ffffff" opacity="0.35"/>
-</svg>`;
-    label.textContent = TR[lang]["lang.english"];
-    label.setAttribute("data-i18n", "lang.english");
-  }
-}
+let W = 0, H = 0, scale = 0;
+let centerX = 0, centerY = 0;
 
+let zr = 0, zi = 0;
+let n = 0;
+let points = [{ x: 0, y: 0 }];
+let escaped = false;
+let limitReached = false;
+let timer = null;
+
+let dragging = false;
+let interacted = false;
+let lastX = 0, lastY = 0;
+const pointers = new Map();
+let pinch = null;
+
+/* ---------- Helpers ---------- */
 function t(key, params) {
-  let s = TR[lang][key] || key;
+  let s = (TR[lang] && TR[lang][key]) || key;
   if (params) {
-    Object.keys(params).forEach(k => {
-      s = s.replace(new RegExp("{" + k + "}", "g"), params[k]);
+    Object.keys(params).forEach((k) => {
+      s = s.replace(new RegExp("\\{" + k + "\\}", "g"), params[k]);
     });
   }
   return s;
 }
 
-function translatePage() {
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    if (key.startsWith("opt.")) {
-      const optKey = key;
-      el.textContent = t(optKey);
-      return;
-    }
-    if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-      el.placeholder = t(key);
-    } else {
-      el.innerHTML = t(key);
-    }
-  });
-  document.title = t("title");
+function fmtNum(value, digits = 2) {
+  const abs = Math.abs(value).toFixed(digits);
+  const negative = value < 0 && Number(abs) !== 0;
+  return (negative ? MINUS : "") + abs;
 }
 
-document.getElementById("themeToggle").addEventListener("click", () => {
-  theme = theme === "dark" ? "light" : "dark";
-  applyTheme();
-});
-
-document.getElementById("langToggle").addEventListener("click", () => {
-  lang = lang === "fr" ? "en" : "fr";
-  applyLang();
-  translatePage();
-});
-
-applyTheme();
-applyLang();
-translatePage();
-
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-let W, H, scale;
-let centerX = 0, centerY = 0;
-
-let zr = 0, zi = 0;
-let n = 0;
-let points = [{x:0,y:0}];
-
-let escaped = false;
-let timer = null;
-
-let dragging = false;
-let lastX = 0, lastY = 0;
-
-const crInput = document.getElementById("cr");
-const ciInput = document.getElementById("ci");
+function fmtComplex(re, im, digits = 2) {
+  const imAbs = Math.abs(im).toFixed(digits);
+  const sign = (im < 0 && Number(imAbs) !== 0) ? " " + MINUS + " " : " + ";
+  return fmtNum(re, digits) + sign + imAbs + "i";
+}
 
 function realC() { return Number(crInput.value); }
 function imagC() { return Number(ciInput.value); }
 
-function screenX(x) { return W/2 + (x-centerX)*scale; }
-function screenY(y) { return H/2 - (y-centerY)*scale; }
-function worldX(x) { return centerX + (x-W/2)/scale; }
-function worldY(y) { return centerY - (y-H/2)/scale; }
+function screenX(x) { return W / 2 + (x - centerX) * scale; }
+function screenY(y) { return H / 2 - (y - centerY) * scale; }
+function worldX(x) { return centerX + (x - W / 2) / scale; }
+function worldY(y) { return centerY - (y - H / 2) / scale; }
+
+/* ---------- Theme & language ---------- */
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem("ml-theme", theme); } catch (e) {}
+  const btn = $("themeToggle");
+  const key = theme === "dark" ? "theme.toLight" : "theme.toDark";
+  btn.setAttribute("data-i18n-title", key);
+  btn.title = t(key);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#070b14" : "#f2f5fb");
+  draw();
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  try { localStorage.setItem("ml-lang", lang); } catch (e) {}
+  document.querySelectorAll("#langSwitch .lang-opt").forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function applyTranslations() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  });
+  document.title = t("title");
+  refreshDynamicTexts();
+}
+
+$("themeToggle").addEventListener("click", () => {
+  theme = theme === "dark" ? "light" : "dark";
+  applyTheme();
+});
+
+$("langSwitch").addEventListener("click", (e) => {
+  const btn = e.target.closest(".lang-opt");
+  if (!btn || btn.dataset.lang === lang) return;
+  lang = btn.dataset.lang;
+  applyLang();
+  applyTranslations();
+});
+
+/* ---------- Status & controls ---------- */
+function updateZoomLabel() {
+  const base = (W && H) ? Math.min(W, H) / 5 : 1;
+  const ratio = scale ? scale / base : 1;
+  $("zoomLabel").textContent = t("plane.zoom", { z: ratio.toFixed(2) });
+}
+
+function getPhase() {
+  if (escaped) return "danger";
+  if (limitReached) return "warn";
+  if (timer) return "running";
+  if (n > 0) return "paused";
+  return "idle";
+}
+
+function updateStatus() {
+  const phase = getPhase();
+  $("statusBar").dataset.state = phase;
+
+  if (escaped) $("status").textContent = t("status.escape");
+  else if (limitReached) $("status").textContent = t("status.limit");
+  else if (n === 0) $("status").textContent = t("status.ready");
+  else $("status").textContent = t("status.iter", { n: n });
+
+  const conclusion = $("conclusion");
+  if (escaped) {
+    conclusion.textContent = t("concl.diverge");
+    conclusion.dataset.state = "danger";
+  } else if (limitReached) {
+    conclusion.textContent = t("concl.bounded");
+    conclusion.dataset.state = "warn";
+  } else {
+    conclusion.textContent = n === 0 ? t("concl.ready") : t("concl.boundedStep");
+    conclusion.dataset.state = "ok";
+  }
+}
+
+function updateControls() {
+  const max = Number(maxIterSelect.value);
+  const running = timer !== null;
+  const blocked = running || escaped || n >= max;
+  $("stepBtn").disabled = blocked;
+  $("playBtn").disabled = blocked;
+  $("pauseBtn").disabled = !running;
+}
+
+function refreshDynamicTexts() {
+  const empty = historyEl.querySelector(".history-empty");
+  if (empty) empty.textContent = t("history.empty");
+  updateZoomLabel();
+  updateStatus();
+  updateControls();
+}
+
+/* ---------- Canvas rendering ---------- */
+function draw() {
+  if (!W || !H || !scale) return;
+
+  const styles = getComputedStyle(document.documentElement);
+  const css = (name) => styles.getPropertyValue(name).trim();
+
+  ctx.clearRect(0, 0, W, H);
+
+  const bg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.72);
+  bg.addColorStop(0, css("--cv-bg"));
+  bg.addColorStop(1, css("--cv-bg-edge"));
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const xmin = worldX(0), xmax = worldX(W);
+  const ymin = worldY(H), ymax = worldY(0);
+
+  const raw = 92 / scale;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  const mult = norm <= 1.5 ? 1 : norm <= 3.5 ? 2 : norm <= 7.5 ? 5 : 10;
+  const step = mult * mag;
+
+  let decimals = 0;
+  let probe = step;
+  while (Math.abs(probe - Math.round(probe)) > 1e-9 && decimals < 8) {
+    probe *= 10;
+    decimals++;
+  }
+
+  // Grid
+  ctx.strokeStyle = css("--cv-grid");
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = Math.ceil(xmin / step) * step; x <= xmax + step * 1e-6; x += step) {
+    const px = Math.round(screenX(x)) + 0.5;
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, H);
+  }
+  for (let y = Math.ceil(ymin / step) * step; y <= ymax + step * 1e-6; y += step) {
+    const py = Math.round(screenY(y)) + 0.5;
+    ctx.moveTo(0, py);
+    ctx.lineTo(W, py);
+  }
+  ctx.stroke();
+
+  // Axes
+  const axisX = screenX(0);
+  const axisY = screenY(0);
+  ctx.strokeStyle = css("--cv-axis");
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (axisX >= -1 && axisX <= W + 1) {
+    const px = Math.round(axisX) + 0.5;
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, H);
+  }
+  if (axisY >= -1 && axisY <= H + 1) {
+    const py = Math.round(axisY) + 0.5;
+    ctx.moveTo(0, py);
+    ctx.lineTo(W, py);
+  }
+  ctx.stroke();
+
+  // Tick labels
+  const mono = css("--mono");
+  ctx.fillStyle = css("--cv-label");
+  ctx.font = "500 11px " + mono;
+
+  const xLabelY = Math.min(Math.max(axisY + 17, 16), H - 8);
+  ctx.textAlign = "center";
+  for (let x = Math.ceil(xmin / step) * step; x <= xmax + step * 1e-6; x += step) {
+    if (Math.abs(x) < step * 1e-6) continue;
+    const px = screenX(x);
+    if (px < 24 || px > W - 24) continue;
+    ctx.fillText(fmtNum(x, decimals), px, xLabelY);
+  }
+
+  const yLabelX = Math.min(Math.max(axisX - 9, 38), W - 8);
+  ctx.textAlign = "right";
+  for (let y = Math.ceil(ymin / step) * step; y <= ymax + step * 1e-6; y += step) {
+    if (Math.abs(y) < step * 1e-6) continue;
+    const py = screenY(y);
+    if (py < 14 || py > H - 8) continue;
+    ctx.fillText(fmtNum(y, decimals), yLabelX, py + 4);
+  }
+
+  // Radius-2 circle
+  ctx.save();
+  ctx.strokeStyle = css("--cv-circle");
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.arc(screenX(0), screenY(0), 2 * scale, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Trajectory
+  if (points.length > 1) {
+    const p0 = points[0];
+    const pLast = points[points.length - 1];
+    const gradient = ctx.createLinearGradient(
+      screenX(p0.x), screenY(p0.y),
+      screenX(pLast.x), screenY(pLast.y)
+    );
+    gradient.addColorStop(0, css("--cv-traj-start"));
+    gradient.addColorStop(1, css("--cv-traj"));
+
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    ctx.strokeStyle = css("--cv-traj-glow");
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    points.forEach((p, i) => {
+      const px = screenX(p.x), py = screenY(p.y);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    points.forEach((p, i) => {
+      const px = screenX(p.x), py = screenY(p.y);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Visited points
+  const trajColor = css("--cv-traj");
+  const originColor = css("--cv-origin");
+  const pointColor = css("--cv-point");
+  points.forEach((p, i) => {
+    const px = screenX(p.x), py = screenY(p.y);
+    if (px < -12 || px > W + 12 || py < -12 || py > H + 12) return;
+
+    if (i === 0) {
+      ctx.fillStyle = originColor;
+      ctx.beginPath();
+      ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    const isLast = i === points.length - 1;
+    if (isLast && escaped) {
+      ctx.fillStyle = pointColor;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    ctx.fillStyle = trajColor;
+    ctx.beginPath();
+    ctx.arc(px, py, 3.1, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Current point
+  if (!escaped) {
+    const px = screenX(zr), py = screenY(zi);
+    if (px >= -20 && px <= W + 20 && py >= -20 && py <= H + 20) {
+      ctx.save();
+      ctx.fillStyle = css("--cv-point-glow");
+      ctx.beginPath();
+      ctx.arc(px, py, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = pointColor;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px, py, 9, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = pointColor;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  $("viewCenter").textContent = fmtNum(centerX, 4) + " ; " + fmtNum(centerY, 4);
+  updateZoomLabel();
+}
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  W = rect.width;
-  H = rect.height;
-  canvas.width = Math.round(W*dpr);
-  canvas.height = Math.round(H*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(!scale) scale = Math.min(W,H)/5;
+  W = Math.max(1, rect.width);
+  H = Math.max(1, rect.height);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!scale || !interacted) scale = Math.min(W, H) / 5;
   draw();
 }
+
 window.addEventListener("resize", resize);
-
-function draw() {
-  if(!W || !H) return;
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--canvas-bg").trim() || "#ffffff";
-  ctx.fillRect(0,0,W,H);
-
-  let stepSize = 1;
-  if(scale < 45) stepSize = 2;
-  if(scale > 220) stepSize = 0.5;
-  if(scale > 440) stepSize = 0.25;
-
-  const border = getComputedStyle(document.documentElement).getPropertyValue("--border").trim() || "#e5e7eb";
-  const muted = getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#64748b";
-
-  ctx.strokeStyle = border;
-  ctx.lineWidth = 1;
-  ctx.fillStyle = muted;
-  ctx.font = "11px Arial";
-
-  let xmin = worldX(0);
-  let xmax = worldX(W);
-  let ymin = worldY(H);
-  let ymax = worldY(0);
-
-  let firstX = Math.ceil(xmin/stepSize)*stepSize;
-  for(let x=firstX; x<=xmax; x+=stepSize) {
-    let px=screenX(x);
-    ctx.beginPath();
-    ctx.moveTo(px,0);
-    ctx.lineTo(px,H);
-    ctx.stroke();
-    if(Math.abs(x)>0.001) ctx.fillText(x.toFixed(2),px+3,H/2+14);
-  }
-
-  let firstY = Math.ceil(ymin/stepSize)*stepSize;
-  for(let y=firstY; y<=ymax; y+=stepSize) {
-    let py=screenY(y);
-    ctx.beginPath();
-    ctx.moveTo(0,py);
-    ctx.lineTo(W,py);
-    ctx.stroke();
-    if(Math.abs(y)>0.001) ctx.fillText(y.toFixed(2),W/2+5,py-4);
-  }
-
-  const axis = getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#334155";
-  ctx.strokeStyle = axis;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(screenX(0),0);
-  ctx.lineTo(screenX(0),H);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0,screenY(0));
-  ctx.lineTo(W,screenY(0));
-  ctx.stroke();
-
-  ctx.strokeStyle="#e49b20";
-  ctx.lineWidth=2;
-  ctx.setLineDash([7,5]);
-  ctx.beginPath();
-  ctx.arc(screenX(0),screenY(0),2*scale,0,Math.PI*2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  if(points.length>1) {
-    ctx.strokeStyle="#1676cf";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    points.forEach((p,i)=>{
-      let px=screenX(p.x);
-      let py=screenY(p.y);
-      if(i===0) ctx.moveTo(px,py);
-      else ctx.lineTo(px,py);
-    });
-    ctx.stroke();
-  }
-
-  points.forEach((p,i)=>{
-    const px=screenX(p.x);
-    const py=screenY(p.y);
-    if(px<0 || px>W || py<0 || py>H) return;
-    ctx.fillStyle=i===0?"#16a34a":"#1676cf";
-    ctx.beginPath();
-    ctx.arc(px,py,4,0,Math.PI*2);
-    ctx.fill();
-  });
-
-  if(!escaped) {
-    let px=screenX(zr);
-    let py=screenY(zi);
-    if(px>=0 && px<=W && py>=0 && py<=H) {
-      ctx.fillStyle="#e53935";
-      ctx.beginPath();
-      ctx.arc(px,py,8,0,Math.PI*2);
-      ctx.fill();
-    }
-  }
-
-  document.getElementById("zoomLabel").textContent = "Zoom : "+(scale/(Math.min(W,H)/5)).toFixed(2)+"x";
-  document.getElementById("viewCenter").textContent = centerX.toFixed(4)+" ; "+centerY.toFixed(4);
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(resize).observe(canvas);
 }
 
-function zoomAt(x,y,factor) {
-  const wx=worldX(x);
-  const wy=worldY(y);
+/* ---------- Navigation in the plane ---------- */
+function zoomAt(x, y, factor) {
+  interacted = true;
+  const wx = worldX(x);
+  const wy = worldY(y);
   scale *= factor;
-  centerX=wx-(x-W/2)/scale;
-  centerY=wy+(y-H/2)/scale;
+  centerX = wx - (x - W / 2) / scale;
+  centerY = wy + (y - H / 2) / scale;
   draw();
 }
-function zoomAtCenter(factor) { zoomAt(W/2,H/2,factor); }
+
+function zoomAtCenter(factor) {
+  zoomAt(W / 2, H / 2, factor);
+}
+
 function homeView() {
-  centerX=0;
-  centerY=0;
-  scale=Math.min(W,H)/5;
+  interacted = false;
+  centerX = 0;
+  centerY = 0;
+  scale = Math.min(W, H) / 5;
   draw();
 }
+
 function fitTrajectory() {
-  if(points.length===0) return;
-  let xs=points.map(p=>p.x);
-  let ys=points.map(p=>p.y);
-  let minX=Math.min(...xs);
-  let maxX=Math.max(...xs);
-  let minY=Math.min(...ys);
-  let maxY=Math.max(...ys);
-  centerX=(minX+maxX)/2;
-  centerY=(minY+maxY)/2;
-  let dx=Math.max(maxX-minX,0.2);
-  let dy=Math.max(maxY-minY,0.2);
-  scale=Math.min(W/(dx*1.5),H/(dy*1.5));
+  if (!points.length) return;
+  interacted = true;
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  centerX = (minX + maxX) / 2;
+  centerY = (minY + maxY) / 2;
+  const dx = Math.max(maxX - minX, 0.2);
+  const dy = Math.max(maxY - minY, 0.2);
+  scale = Math.min(W / (dx * 1.5), H / (dy * 1.5));
   draw();
 }
 
-canvas.addEventListener("wheel",e=>{
+$("zoomInBtn").addEventListener("click", () => zoomAtCenter(1.35));
+$("zoomOutBtn").addEventListener("click", () => zoomAtCenter(1 / 1.35));
+$("homeBtn").addEventListener("click", homeView);
+$("fitBtn").addEventListener("click", fitTrajectory);
+
+canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  let rect=canvas.getBoundingClientRect();
-  let x=e.clientX-rect.left;
-  let y=e.clientY-rect.top;
-  let factor=e.deltaY<0?1.2:1/1.2;
-  zoomAt(x,y,factor);
-},{passive:false});
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  const factor = Math.min(2, Math.max(0.5, Math.exp(-delta * 0.0015)));
+  zoomAt(x, y, factor);
+}, { passive: false });
 
-canvas.addEventListener("pointerdown",e=>{
-  dragging=true;
-  lastX=e.clientX;
-  lastY=e.clientY;
-  canvas.setPointerCapture(e.pointerId);
+function canvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function updateMousePos(pt) {
+  $("mousePos").textContent = fmtNum(worldX(pt.x), 4) + " ; " + fmtNum(worldY(pt.y), 4);
+}
+
+function pointerDistance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  const pt = canvasPoint(e);
+  pointers.set(e.pointerId, pt);
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+  if (pointers.size === 1) {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.classList.add("dragging");
+  } else if (pointers.size === 2) {
+    dragging = false;
+    canvas.classList.remove("dragging");
+    const list = Array.from(pointers.values());
+    const a = list[0], b = list[1];
+    pinch = {
+      dist: pointerDistance(a, b),
+      mx: (a.x + b.x) / 2,
+      my: (a.y + b.y) / 2
+    };
+  }
 });
 
-canvas.addEventListener("pointermove",e=>{
-  let rect=canvas.getBoundingClientRect();
-  let mx=e.clientX-rect.left;
-  let my=e.clientY-rect.top;
-  document.getElementById("mousePos").textContent = worldX(mx).toFixed(4)+" ; "+worldY(my).toFixed(4);
-  if(!dragging) return;
-  let dx=e.clientX-lastX;
-  let dy=e.clientY-lastY;
-  centerX-=dx/scale;
-  centerY+=dy/scale;
-  lastX=e.clientX;
-  lastY=e.clientY;
-  draw();
+canvas.addEventListener("pointermove", (e) => {
+  const pt = canvasPoint(e);
+  updateMousePos(pt);
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, pt);
+
+  if (pointers.size === 2) {
+    const list = Array.from(pointers.values());
+    const a = list[0], b = list[1];
+    const dist = pointerDistance(a, b);
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    if (pinch && pinch.dist > 0 && dist > 0) {
+      interacted = true;
+      const wx = centerX + (pinch.mx - W / 2) / scale;
+      const wy = centerY - (pinch.my - H / 2) / scale;
+      const factor = Math.min(2, Math.max(0.5, dist / pinch.dist));
+      scale *= factor;
+      centerX = wx - (mx - W / 2) / scale;
+      centerY = wy + (my - H / 2) / scale;
+      pinch = { dist: dist, mx: mx, my: my };
+      draw();
+    }
+    return;
+  }
+
+  if (dragging) {
+    interacted = true;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    centerX -= dx / scale;
+    centerY += dy / scale;
+    draw();
+  }
 });
 
-function endDrag() { dragging=false; }
-canvas.addEventListener("pointerup",endDrag);
-canvas.addEventListener("pointercancel",endDrag);
+function releasePointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    dragging = false;
+    pinch = null;
+    canvas.classList.remove("dragging");
+  } else if (pointers.size === 1) {
+    pinch = null;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  }
+}
+
+canvas.addEventListener("pointerup", releasePointer);
+canvas.addEventListener("pointercancel", releasePointer);
+
+/* ---------- Complex number c ---------- */
+function syncSlider(input) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const p = ((Number(input.value) - min) / (max - min)) * 100;
+  input.style.setProperty("--p", p + "%");
+}
 
 function updateC() {
-  document.getElementById("vr").textContent=realC().toFixed(2);
-  document.getElementById("vi").textContent=imagC().toFixed(2);
-  document.getElementById("cvalue").textContent =
-    "c = "+realC().toFixed(2)+
-    (imagC()>=0?" + ":" - ")+
-    Math.abs(imagC()).toFixed(2)+"i";
+  syncSlider(crInput);
+  syncSlider(ciInput);
+  const r = realC();
+  const i = imagC();
+  $("vr").textContent = fmtNum(r, 2);
+  $("vi").textContent = fmtNum(i, 2);
+  $("cvalue").textContent = fmtComplex(r, i, 2);
   reset();
 }
-crInput.addEventListener("input",updateC);
-ciInput.addEventListener("input",updateC);
 
+crInput.addEventListener("input", updateC);
+ciInput.addEventListener("input", updateC);
+
+/* ---------- Iteration engine ---------- */
 function step() {
-  if(escaped || n>=Number(document.getElementById("maxIter").value)) {
+  const maxIter = Number(maxIterSelect.value);
+  if (escaped || limitReached || n >= maxIter) {
     stop();
     return;
   }
-  const oldR=zr;
-  const oldI=zi;
-  const cr=realC();
-  const ci=imagC();
-  const squareR=oldR*oldR-oldI*oldI;
-  const squareI=2*oldR*oldI;
-  zr=squareR+cr;
-  zi=squareI+ci;
+
+  const oldR = zr;
+  const oldI = zi;
+  const cr = realC();
+  const ci = imagC();
+
+  const squareR = oldR * oldR - oldI * oldI;
+  const squareI = 2 * oldR * oldI;
+
+  zr = squareR + cr;
+  zi = squareI + ci;
   n++;
-  const mod2=zr*zr+zi*zi;
-  points.push({x:zr,y:zi});
-  document.getElementById("iteration").textContent=n;
-  document.getElementById("calculation").innerHTML =
-    "z"+n+" = ("+oldR.toFixed(5)+" + "+oldI.toFixed(5)+"i)² + ("+cr.toFixed(2)+" + "+ci.toFixed(2)+"i)<br><br>"+
-    "z"+n+" = "+zr.toFixed(5)+" + ("+zi.toFixed(5)+")i";
-  document.getElementById("module").textContent = "|z|² = "+mod2.toFixed(7);
-  const line=document.createElement("p");
-  line.textContent="z"+n+" = "+zr.toFixed(5)+" + ("+zi.toFixed(5)+")i";
-  document.getElementById("history").prepend(line);
-  const statusEl = document.getElementById("status");
-  const conclusionEl = document.getElementById("conclusion");
-  if(mod2>4) {
-    escaped=true;
-    statusEl.textContent=t("status.escape");
-    conclusionEl.textContent=t("concl.diverge");
+
+  const mod2 = zr * zr + zi * zi;
+  points.push({ x: zr, y: zi });
+
+  $("iteration").textContent = n;
+  $("calculation").innerHTML =
+    '<span class="calc-step">z<sub>' + n + '</sub> = (' + fmtComplex(oldR, oldI, 5) + ')<sup>2</sup> + (' + fmtComplex(cr, ci, 2) + ')</span>' +
+    '<span class="calc-result">z<sub>' + n + '</sub> = ' + fmtComplex(zr, zi, 5) + '</span>';
+  $("module").textContent = "|z|² = " + mod2.toFixed(7);
+
+  const empty = historyEl.querySelector(".history-empty");
+  if (empty) empty.remove();
+
+  const row = document.createElement("p");
+  row.className = "hist-row";
+  row.title = "z" + n + " = " + fmtComplex(zr, zi, 5);
+  row.innerHTML =
+    '<span class="hist-tag">z<sub>' + n + '</sub></span>' +
+    '<span class="hist-val">' + fmtComplex(zr, zi, 5) + '</span>';
+  historyEl.prepend(row);
+  $("histCount").textContent = n;
+
+  if (mod2 > 4) {
+    escaped = true;
+    limitReached = false;
     stop();
-  } else if(n>=Number(document.getElementById("maxIter").value)) {
-    statusEl.textContent=t("status.limit");
-    conclusionEl.textContent=t("concl.bounded");
+  } else if (n >= maxIter) {
+    limitReached = true;
     stop();
-  } else {
-    statusEl.textContent=t("status.iter",{n:n});
-    conclusionEl.textContent=t("concl.boundedStep");
   }
+
+  updateStatus();
+  updateControls();
   draw();
 }
 
 function start() {
-  if(timer || escaped || n>=Number(document.getElementById("maxIter").value)) return;
-  timer=setInterval(step, Number(document.getElementById("speed").value));
+  const maxIter = Number(maxIterSelect.value);
+  if (timer || escaped || limitReached || n >= maxIter) return;
+  timer = setInterval(step, Number(speedSelect.value));
+  updateStatus();
+  updateControls();
 }
-function stop() { clearInterval(timer); timer=null; }
+
+function stop() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  updateControls();
+  updateStatus();
+}
 
 function reset() {
   stop();
-  zr=0; zi=0; n=0; escaped=false;
-  points=[{x:0,y:0}];
-  document.getElementById("iteration").textContent=0;
-  document.getElementById("history").innerHTML="";
-  document.getElementById("calculation").textContent="z₀ = 0 + 0i";
-  document.getElementById("module").textContent="|z|² = 0";
-  document.getElementById("status").textContent=t("status.ready");
-  document.getElementById("conclusion").textContent=t("concl.ready");
+  zr = 0;
+  zi = 0;
+  n = 0;
+  escaped = false;
+  limitReached = false;
+  points = [{ x: 0, y: 0 }];
+
+  $("iteration").textContent = "0";
+  $("histCount").textContent = "0";
+  historyEl.innerHTML = '<p class="history-empty">' + t("history.empty") + '</p>';
+  $("calculation").innerHTML = "z<sub>0</sub> = 0 + 0i";
+  $("module").textContent = "|z|² = 0";
+
+  updateStatus();
+  updateControls();
   draw();
 }
 
-resize();
+$("stepBtn").addEventListener("click", step);
+$("playBtn").addEventListener("click", start);
+$("pauseBtn").addEventListener("click", stop);
+$("resetBtn").addEventListener("click", reset);
+
+maxIterSelect.addEventListener("change", () => {
+  const maxIter = Number(maxIterSelect.value);
+  if (n >= maxIter) {
+    if (timer) stop();
+    if (!escaped) limitReached = true;
+  } else {
+    limitReached = false;
+  }
+  updateStatus();
+  updateControls();
+});
+
+speedSelect.addEventListener("change", () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = setInterval(step, Number(speedSelect.value));
+  }
+});
+
+/* ---------- Logo ---------- */
+function drawLogo() {
+  const logo = $("logo");
+  if (!logo) return;
+
+  const size = 88;
+  logo.width = size;
+  logo.height = size;
+  const lctx = logo.getContext("2d");
+  const img = lctx.createImageData(size, size);
+  const data = img.data;
+
+  const inside = [6, 11, 22];
+  const cA = [79, 70, 229];
+  const cB = [45, 212, 191];
+  const cC = [224, 247, 244];
+  const maxIter = 48;
+  const xMin = -2.15, xMax = 0.95;
+  const yMin = -1.55, yMax = 1.55;
+
+  let idx = 0;
+  for (let py = 0; py < size; py++) {
+    const y0 = yMax - ((py + 0.5) / size) * (yMax - yMin);
+    for (let px = 0; px < size; px++) {
+      const x0 = xMin + ((px + 0.5) / size) * (xMax - xMin);
+      let x = 0, y = 0, k = 0;
+      while (k < maxIter && x * x + y * y <= 4) {
+        const nx = x * x - y * y + x0;
+        y = 2 * x * y + y0;
+        x = nx;
+        k++;
+      }
+
+      let r, g, b;
+      if (k >= maxIter) {
+        r = inside[0]; g = inside[1]; b = inside[2];
+      } else {
+        const tt = Math.pow(k / maxIter, 0.42);
+        let c1, c2, u;
+        if (tt < 0.72) { c1 = cA; c2 = cB; u = tt / 0.72; }
+        else { c1 = cB; c2 = cC; u = (tt - 0.72) / 0.28; }
+        r = Math.round(c1[0] + (c2[0] - c1[0]) * u);
+        g = Math.round(c1[1] + (c2[1] - c1[1]) * u);
+        b = Math.round(c1[2] + (c2[2] - c1[2]) * u);
+      }
+      data[idx++] = r;
+      data[idx++] = g;
+      data[idx++] = b;
+      data[idx++] = 255;
+    }
+  }
+  lctx.putImageData(img, 0, 0);
+}
+
+/* ---------- Init ---------- */
+applyTheme();
+applyLang();
+applyTranslations();
 updateC();
+resize();
+drawLogo();
+refreshDynamicTexts();
 </script>
 
 </body>
