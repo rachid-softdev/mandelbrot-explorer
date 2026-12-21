@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#131411">
+<meta name="theme-color" content="#0f131b">
 <title>Mandelbrot Explorer</title>
 <script>
 (function () {
@@ -26,30 +26,30 @@
   --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --bg: #131411;
-  --surface: #1a1b17;
-  --surface-2: #24251f;
-  --rule: #2d2e27;
-  --rule-strong: #525347;
-  --rule-ink: #73745f;
-  --text: #ebe6d9;
-  --muted: #9b9585;
-  --accent: #ef7448;
-  --accent-hover: #f68a61;
-  --accent-ink: #1c0f09;
-  --value: #ef7448;
-  --danger: #ff6f6f;
-  --warn: #e2b44a;
+  --bg: #0f131b;
+  --surface: #141a24;
+  --surface-2: #1c2432;
+  --rule: #222b39;
+  --rule-strong: #3f4c61;
+  --rule-ink: #61728e;
+  --text: #e8edf6;
+  --muted: #93a1b7;
+  --accent: #6ea8ff;
+  --accent-hover: #8bbaff;
+  --accent-ink: #081120;
+  --value: #6ea8ff;
+  --danger: #ff7a7a;
+  --warn: #e3b955;
 
-  --cv-bg: #181914;
-  --cv-grid: rgba(235, 230, 217, .065);
-  --cv-axis: rgba(235, 230, 217, .34);
-  --cv-label: rgba(235, 230, 217, .60);
+  --cv-bg: #111823;
+  --cv-grid: rgba(157, 190, 235, .07);
+  --cv-axis: rgba(170, 200, 240, .36);
+  --cv-label: rgba(170, 195, 230, .64);
   --cv-circle: #dba63f;
-  --cv-traj: #78b8cc;
-  --cv-traj-start: #8e97dc;
-  --cv-point: #ef7448;
-  --cv-origin: #8fbf98;
+  --cv-traj: #6cc3df;
+  --cv-traj-start: #8f9cff;
+  --cv-point: #ff7d70;
+  --cv-origin: #7fc09a;
 }
 
 [data-theme="light"] {
@@ -59,24 +59,24 @@
   --surface-2: #eae4d4;
   --rule: #d9d1bf;
   --rule-strong: #a79e89;
-  --rule-ink: #24221c;
-  --text: #1e1c17;
-  --muted: #6d6759;
-  --accent: #c5451f;
-  --accent-hover: #ad3a17;
-  --accent-ink: #fff8ee;
-  --value: #c5451f;
+  --rule-ink: #22334d;
+  --text: #1c2432;
+  --muted: #656d7b;
+  --accent: #2559a8;
+  --accent-hover: #1c478c;
+  --accent-ink: #fbf8f0;
+  --value: #2559a8;
   --danger: #b3261e;
   --warn: #8a5a0b;
 
   --cv-bg: #faf6ec;
-  --cv-grid: rgba(30, 28, 23, .07);
-  --cv-axis: rgba(30, 28, 23, .40);
-  --cv-label: rgba(30, 28, 23, .64);
+  --cv-grid: rgba(28, 36, 50, .07);
+  --cv-axis: rgba(28, 36, 50, .42);
+  --cv-label: rgba(28, 36, 50, .66);
   --cv-circle: #a86c12;
-  --cv-traj: #1c5d78;
-  --cv-traj-start: #2c4a8a;
-  --cv-point: #c5451f;
+  --cv-traj: #1b6d92;
+  --cv-traj-start: #2a4fa0;
+  --cv-point: #c23b2e;
   --cv-origin: #2e6b4d;
 }
 
@@ -142,7 +142,7 @@ sub, sup { font-size: .7em; line-height: 0; }
   flex-shrink: 0;
   overflow: hidden;
   border: 1px solid var(--rule-strong);
-  background: #131411;
+  background: #0f131b;
 }
 #logo { display: block; width: 100%; height: 100%; }
 
@@ -198,7 +198,7 @@ sub, sup { font-size: .7em; line-height: 0; }
 }
 .lang-opt + .lang-opt { border-left: 1px solid var(--rule-strong); }
 .lang-opt:hover { color: var(--text); }
-.lang-opt.active { background: var(--text); color: var(--bg); }
+.lang-opt.active { background: var(--accent); color: var(--accent-ink); }
 
 .flag {
   display: inline-flex;
@@ -1394,7 +1394,7 @@ function applyTheme() {
   btn.setAttribute("data-i18n-title", key);
   btn.title = t(key);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "dark" ? "#131411" : "#f3efe4");
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#0f131b" : "#f3efe4");
   draw();
 }
 
@@ -1979,10 +1979,10 @@ function drawLogo() {
   const img = lctx.createImageData(size, size);
   const data = img.data;
 
-  const inside = [19, 20, 17];
-  const cA = [197, 69, 31];
-  const cB = [224, 160, 64];
-  const cC = [246, 240, 226];
+  const inside = [15, 19, 27];
+  const cA = [37, 89, 168];
+  const cB = [108, 179, 224];
+  const cC = [244, 240, 228];
   const maxIter = 48;
   const xMin = -2.15, xMax = 0.95;
   const yMin = -1.55, yMax = 1.55;

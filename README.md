@@ -6,13 +6,15 @@ Application monopage (single HTML file) pour visualiser la suite de Mandelbrot :
 
 A single-file web app to visualize the Mandelbrot sequence: z(n+1) = z(n)² + c.
 
+**Démo en ligne / Live demo :** https://rachid-softdev.github.io/mandelbrot-explorer/
+
 ---
 
 ## Aperçu / Preview
 
 | Thème sombre (Français) | Thème clair (Anglais) |
 |-------------------------|-----------------------|
-| ![Dark mode FR](./screenshots/dark-fr.png) | ![Light mode EN](./screenshots/light-en.png) |
+| ![Dark mode FR](./screenshots/apercu-sombre-fr.png) | ![Light mode EN](./screenshots/apercu-clair-en.png) |
 
 ### Scénarios des captures
 
@@ -39,6 +41,9 @@ A single-file web app to visualize the Mandelbrot sequence: z(n+1) = z(n)² + c.
 
 Aucune installation requise. Aucun framework (pas de Next.js, React, etc.).
 
+- **En ligne :** ouvrez directement la [démo](https://rachid-softdev.github.io/mandelbrot-explorer/).
+- **Archive :** téléchargez la dernière version zippée depuis les [releases GitHub](https://github.com/rachid-softdev/mandelbrot-explorer/releases).
+
 ```bash
 # Ouvrez simplement le fichier HTML
 open index.html
@@ -57,12 +62,13 @@ open index.html
 
 ```
 mandelbrot-explorer/
-├── index.html        # Application complète (HTML + CSS + JS, tout-en-un)
-├── LICENSE           # Licence MIT
-├── README.md         # Ce fichier
-└── screenshots/      # Captures d'écran réelles
-    ├── dark-fr.png   # Thème sombre, français
-    └── light-en.png  # Thème clair, anglais
+├── .nojekyll                # Désactive Jekyll pour GitHub Pages
+├── index.html               # Application complète (HTML + CSS + JS, tout-en-un)
+├── LICENSE                  # Licence MIT
+├── README.md                # Ce fichier
+└── screenshots/             # Captures d'écran réelles
+    ├── apercu-sombre-fr.png # Thème sombre, français
+    └── apercu-clair-en.png  # Thème clair, anglais
 ```
 
 ---
